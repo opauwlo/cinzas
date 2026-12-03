@@ -368,3 +368,25 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 
 /* a Pixelify Sans tem a ligadura "fi" desenhada como um glifo que lê "A" ("ConAgurações", "ReAnaria"): ligaduras desligadas em tudo */
 *, *::before, *::after { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0 !important; } /* !important: os atalhos `font:` (ex.: .btn) resetam font-variant-ligatures */
+
+/* ---------------- CINZAS 3D (protótipo da migração, /3d/) ---------------- */
+.j3 { position: fixed; inset: 0; background: #07090d; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; font-family: 'Pixelify Sans', system-ui, sans-serif; color: #e8e0cc; }
+.j3 canvas { display: block; }
+.j3-topo { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
+.j3-titulo { font-family: Silkscreen, monospace; font-size: 15px; letter-spacing: 1px; text-shadow: 0 1px 2px #000; }
+.j3-titulo b { color: #e7b64a; }
+.j3-titulo span { display: block; font-family: VT323, monospace; font-size: 15px; opacity: .8; letter-spacing: 0; }
+.j3-botoes { display: flex; gap: 6px; pointer-events: auto; }
+.j3-botoes select, .j3-botoes button { background: rgba(12,14,16,.78); color: #e8e0cc; border: 1px solid #5a5140; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; min-height: 40px; }
+.j3-stick-area { position: absolute; left: 0; bottom: 0; width: 62%; height: 55%; }
+.j3-stick { position: fixed; border-radius: 50%; border: 2px solid rgba(232,224,204,.35); background: rgba(10,12,14,.25); pointer-events: none; }
+.j3-stick i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: rgba(231,182,74,.75); box-shadow: 0 0 12px rgba(231,182,74,.5); }
+.j3-dica { position: absolute; left: 16px; bottom: max(22px, env(safe-area-inset-bottom)); font-family: VT323, monospace; font-size: 16px; opacity: .65; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.j3-agir { position: absolute; right: 16px; bottom: max(28px, calc(env(safe-area-inset-bottom) + 12px)); min-width: 132px; min-height: 64px; padding: 10px 14px; border-radius: 14px; border: 2px solid #e7b64a; background: rgba(20,16,8,.85); color: #f3dfa8; font: inherit; font-size: 16px; overflow: hidden; }
+.j3-agir span { position: relative; z-index: 1; display: block; }
+.j3-agir small { position: relative; z-index: 1; display: block; font-size: 12px; opacity: .6; }
+.j3-agir i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(231,182,74,.35); }
+.j3-aviso { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); max-width: 86vw; padding: 10px 14px; background: rgba(10,12,14,.85); border-left: 3px solid #e7b64a; font-size: 16px; text-align: center; pointer-events: none; }
+.j3-carga { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 8px; background: #07090d; font-family: Silkscreen, monospace; font-size: 22px; letter-spacing: 2px; }
+.j3-carga small { font-family: VT323, monospace; font-size: 18px; letter-spacing: 0; opacity: .75; padding: 0 20px; }
+.j3-voltar { position: absolute; right: 12px; top: calc(max(8px, env(safe-area-inset-top)) + 50px); color: #e8e0cc; opacity: .6; font-size: 13px; text-decoration: none; }

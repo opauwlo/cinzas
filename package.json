@@ -14,12 +14,15 @@
     "postbuild": "node tools/offline.mjs",
     "typecheck": "tsc --noEmit",
     "qa:app": "node tools/qa-app.mjs",
-    "qa:arte": "node tools/qa-arte.mjs"
+    "qa:arte": "node tools/qa-arte.mjs",
+    "qa:3d": "node tools/qa-3d.mjs"
   },
   "dependencies": {
+    "@dimforge/rapier2d-compat": "^0.21.0",
     "@fontsource/pixelify-sans": "^5.3.0",
     "@fontsource/silkscreen": "^5.3.0",
     "@fontsource/vt323": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
     "alea": "^1.0.1",
     "next": "^16.4.3",
     "phaser": "^4.2.1",
@@ -27,6 +30,7 @@
     "react-dom": "^19.3.1",
     "rot-js": "^2.2.1",
     "simplex-noise": "^4.0.3",
+    "three": "^0.187.0",
     "web-vitals": "^6.2.3",
     "zustand": "^5.0.16",
     "zzfx": "^1.4.0"
@@ -35,6 +39,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "esbuild": "^0.28.2",
     "puppeteer-core": "^25.16.0",
     "typescript": "^7.0.2"

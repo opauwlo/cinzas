@@ -493,3 +493,48 @@ Mais animação de cenário (luzes que piscam na torre de rádio, bandeiras, got
 - **Regra de IA:** o Indie Game Awards retirou prêmios do Clair Obscur (dez/2025) por IA generativa; o Steam exige declaração. Texto, música e voz finais precisam ser humanos; arte procedural é código determinístico; declarar em público o uso de agentes na programação. Os textos-amostra de `docs/plano-goty/roteiro.md` são prova de tom, não texto final.
 - **Correções desta rodada:** áudio suspende com o app em segundo plano (`audio.ts`, e nada dispara com o contexto suspenso); ligaduras da Pixelify desligadas em todo elemento (`globals.css`, "ConAgurações").
 - **Antes de implementar as ondas:** esperar as decisões de 30/nov do Uwlo (Sinal e Ruído, escopo sem P2P, cor da radiação, dificuldade "Jornada"). A primeira coisa a fazer, decidido ou não: testar no celular real e com 5 estranhos.
+
+## 25. Migração para 3D: three.js + react-three-fiber + Rapier (3/dez/2026) — EM ANDAMENTO (fatia 1 feita, ver §26)
+
+**Pedido do Uwlo:** refazer o CINZAS na stack do Live Globe da Shopify (BFCM 2025/2026, de @pushmatrix): **three.js + react-three-fiber + Rapier**, WebGPU quando houver. Continua **top-down** (não é jogo de skate).
+
+**Por que ainda não foi feito:** na sessão de 3/dez o **npm estava bloqueado** (só `git clone` do GitHub funcionava). three.js puro daria, mas r3f e Rapier exigem npm. O Uwlo escolheu **esperar o npm liberado**. Primeiro passo da próxima sessão: `timeout 20 npm view three version`. Se falhar, pare e avise.
+
+**Referências técnicas (globo da Shopify):**
+- three.js com react-three-fiber; 120 fps no navegador.
+- Física com `@dimforge/rapier2d-compat` **2D** + raycast até o chão para rampas e elevação: o passo de física caiu de 2 ms para 0,2 ms. Serve bem para top-down: colisão no plano XZ, altura por raycast.
+- Em 2026: WebGPU com HDR (`three/webgpu`, `WebGPURenderer` com fallback automático para WebGL2).
+
+**Plano:**
+1. Branch `migracao-3d`. Pacotes: `three`, `@react-three/fiber`, `@react-three/drei` (câmera e utilitários), `@dimforge/rapier2d-compat` (ou `@react-three/rapier`, se o 3D completo valer o custo). Registrar tudo em `CREDITS.md`.
+2. **Manter** o que não depende do motor: `game/dados/`, `game/sistemas/` (exceto efeitos/partículas/toque), `game/lib/` (receitas, rig, clipes), `audio.ts`, save, HUD/painéis React, `zustand`.
+3. **Trocar** a camada Phaser (`cena.ts`, `chao.ts`, `renderVox`, `efeitos.ts`, `particulas.ts`, `toque.ts`, `ponte.ts`, `Jogo.tsx`):
+   - `vox.ts` já gera **grade voxel 3D**: em vez de achatar em sprite, virar malha (greedy meshing ou `InstancedMesh`), com cache por receita (a `fabrica.ts` já tem orçamento e poda).
+   - Câmera ortográfica ou perspectiva baixa, de cima, ~30° como hoje; segue o jogador.
+   - Luz real: sol pelo ciclo dia/noite, lanterna como `SpotLight`, fogueiras como `PointLight`; neblina e grade de cor do `clima.ts` como pós-processamento.
+   - Cone de visão/névoa de guerra: máscara em shader.
+   - Colisão e `alcancavel()` (sem interagir através de parede) via Rapier 2D + raycast.
+4. Desempenho no celular primeiro: orçamento de draw calls, sombras só no sol, qualidade ajustável (substitui a "densidade de pixels").
+5. Fatiar: (a) uma zona (base) jogável em 3D com movimento, colisão e interação; (b) criaturas e IA; (c) clima e luz; (d) resto das zonas, viagem e telas. A cada fatia: `npm run teste` + smoke adaptado, e link no celular.
+6. Atualizar o smoke (`tools/smoke.mjs`) para o novo canvas (hoje consulta a cena Phaser por `window.__cinzas`). Manter o mesmo gancho de depuração.
+
+**Cuidado:** a §24 ainda pede testar no celular real e esperar as decisões de 30/nov. Confirmar com o Uwlo se a migração vem antes ou depois disso.
+
+## 26. Fatia 1 da migração 3D: abrigo jogável em `/3d/` (3/dez/2026)
+
+O jogo 2D (Phaser) continua intacto em `/`. A versão 3D vive em paralelo em **`/3d/`** até alcançar o 2D.
+
+### Feito
+- **Stack:** three.js 0.187 com `WebGPURenderer` (recua sozinho para WebGL2; o rótulo no topo mostra qual), react-three-fiber 9 (Canvas, loop) e Rapier 2D (`@dimforge/rapier2d-compat`). drei não entrou (não precisou).
+- `game/tres/malha.ts`: **Vox → malha 3D**. Malha gulosa só pela ocupação (poucos triângulos) + as cores numa `Data3DTexture` lida no shader (TSL `texture3D`, voxel atrás da face). Fica igual voxel a voxel com custo de caixa. Voxel que brilha (`EMIS`) vira `emissive`.
+- `game/tres/mundo.ts`: monta a zona real (`gerarZona`): chão assado com `corChao` (exportado de `chao.ts`) + radiação; paredes/janelas/ruínas em `InstancedMesh` por variante; portas que abrem ao chegar perto; peças, flora, itens soltos e luzes das peças (máx. 8). **Recorte:** paredes entre a câmera e o jogador baixam para 24% da altura (escala da instância).
+- `game/tres/fisica.ts`: colisores fixos juntando casas sólidas da mesma linha; jogador cinemático com `KinematicCharacterController` (desliza na parede); `livre()` = mesma regra do 2D (não interage através de parede).
+- `game/tres/jogador.ts`: clipes `parado/andar/correr` do rig viram malhas por quadro.
+- `components/Jogo3D.tsx`: câmera de cima seguindo (`CAM_Y`, `CAM_Z`), sol com sombra, dia/tarde/noite (lanterna `SpotLight` + brilho no jogador à noite), joystick dinâmico (força = andar/correr), botão de agir contextual com "segure" e barra, aviso do saque, seletor de zona e `?zona=`/`?hora=`.
+- **Teste:** `npm run build && npm run qa:3d` (Chrome headless: monta base/cidade, anda, interage e vasculha, noite; capturas em `docs/capturas/3d`). Ganchos: `window.__cinzas3d.dev.irPara(x, y)`, `.dev.interativos()`, `.entrada`.
+
+### Próximas fatias
+- (b) criaturas e IA (`sistemas/ia.ts`) no 3D, combate e dano; (c) clima (chuva/neblina/poeira como partículas e pós), cone de visão/névoa de guerra em shader; (d) ligar ao estado real (`store`, `ponte`, HUD, mochila, save) e trocar o Phaser de vez.
+- Medir no celular real: se pesar, reduzir `shadow.mapSize`, `dpr` e o `PX` do chão.
+- **Smoke 2D em 3/dez:** 108/140 (falha em cascata a partir de "ler um bilhete"). A única mudança no 2D foi exportar `corChao`, então deve ser a seed do dia ou lentidão do ambiente; confirmar rodando o smoke na `main` limpa.
+- O `next build` às vezes aborta no fim com aviso de vulnerabilidade do Next 16.4.3 (a exportação já saiu); rodar de novo passa. Vale atualizar o Next.
