@@ -27,7 +27,7 @@ const FLOR = [0x2e2a1d, 0x3a3524, 0x47412d, 0x57503a, 0x6a6146];
 const AGUA = [0x334649, 0x3f5657, 0x4c676a, 0x5d7b7d, 0x739494];
 const AGUA_TOX = [0x2c4a2a, 0x39602f, 0x487a38, 0x5a9444, 0x72b050];
 
-function corChao(m: Zona, t: number, gx: number, gy: number, x: number, y: number, u: number, v: number): number {
+export function corChao(m: Zona, t: number, gx: number, gy: number, x: number, y: number, u: number, v: number): number {
   const g = fbm(gx * 1.25, gy * 1.25, 1), grao = h2(gx * 29, gy * 29, 3), tox = m.bioma === 'pantano' || m.bioma === 'industrial';
   const viz = (dx: number, dy: number) => (dentro(x + dx, y + dy) ? m.tipos[idx(x + dx, y + dy)] : T.TERRA);
   const isRua = (q: number) => q === T.ESTRADA || q === T.LINHA_H || q === T.LINHA_V;
